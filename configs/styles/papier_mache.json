@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "style_id": "papier_mache",
+  "label": "Papier-mache claymation",
+  "intent": "A deliberately handmade performance with tactile paper fibers, held poses, readable mouth closures, and restrained stop-motion imperfection.",
+  "render": {
+    "engine": "BLENDER_EEVEE_NEXT",
+    "target_fps": 30,
+    "control_evaluation_hz": 15,
+    "samples": 64,
+    "motion_blur": false,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "transparent_background": false
+  },
+  "motion": {
+    "interpolation": "constant_held_pose",
+    "minimum_hold_frames": 2,
+    "maximum_hold_frames": 2,
+    "visual_lead_ms": 70,
+    "attack_ms": 45,
+    "release_ms": 85,
+    "maximum_viseme_blends": 2,
+    "preserve_bilabial_closure": true,
+    "head_motion_scale": 0.65,
+    "micro_asymmetry": 0.08,
+    "silent_motion_scale": 0.12,
+    "blink_style": "opaque_held_lids"
+  },
+  "face": {
+    "identity_lock": 0.95,
+    "jaw_scale": 0.92,
+    "lip_shape_scale": 0.9,
+    "brow_scale": 0.45,
+    "cheek_scale": 0.35,
+    "gaze_scale": 0.5,
+    "semantic_expression_scale": 0.3
+  },
+  "materials": {
+    "surface_model": "layered_paper_pulp",
+    "roughness": 0.78,
+    "specular_ior_level": 0.24,
+    "subsurface_weight": 0.03,
+    "fiber_normal_strength": 0.22,
+    "pigment_variation": 0.08,
+    "edge_wear": 0.05,
+    "seam_visibility": 0.08,
+    "micro_displacement": 0.035
+  },
+  "lighting": {
+    "key_size": 4.5,
+    "key_energy": 760.0,
+    "fill_ratio": 0.38,
+    "rim_ratio": 0.24,
+    "world_strength": 0.22,
+    "contact_shadow": true
+  },
+  "camera": {
+    "lens_mm": 72.0,
+    "headroom_ratio": 0.08,
+    "maximum_yaw_degrees": 2.2,
+    "maximum_pitch_degrees": 1.4,
+    "maximum_roll_degrees": 0.8
+  },
+  "validation": {
+    "require_exact_control_timeline": true,
+    "require_zero_black_frames": true,
+    "maximum_av_start_delta_ms": 10,
+    "maximum_single_frame_flash_count": 0,
+    "normal_speed_review": true,
+    "half_speed_review": true
+  }
+}

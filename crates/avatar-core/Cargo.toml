@@ -1,0 +1,19 @@
+[package]
+name = "avatar-core"
+description.workspace = true
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+blake2.workspace = true
+regex.workspace = true
+hex.workspace = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

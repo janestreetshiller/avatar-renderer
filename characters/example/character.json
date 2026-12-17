@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/character.schema.json",
+  "schema_version": "1.0",
+  "character_id": "example",
+  "display_name": "Example",
+  "package_version": "1.0.0",
+  "assets": {
+    "expression_atlas": "charasset:example:asset_01",
+    "voice_reference": "charasset:example:asset_02"
+  },
+  "documents": {
+    "registration": "registration/expression-atlas.json",
+    "rig": "rig/face.json",
+    "animation": "animation/smooth.json"
+  },
+  "runtime": {
+    "render_output_directory": "outputs"
+  }
+}

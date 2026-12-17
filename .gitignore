@@ -1,0 +1,12 @@
+/target
+/artifacts
+/frames
+/renders
+/jobs/local
+/.private
+/private
+/private-assets
+/private_assets
+**/outputs/
+*.blend
+*.local.json

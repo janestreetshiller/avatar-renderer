@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://avatar.local/schemas/eye-controls.schema.json",
+  "title": "Avatar Deterministic Eye Control Track",
+  "description": "Character-agnostic eye controls evaluated on the audio/sample clock. Semantic tags are metadata only; motion changes require explicit numeric directives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "clock", "seed", "samples"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "clock": {"const": "audio_sample"},
+    "character_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{1,47}$"},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+    "config": {"$ref": "#/$defs/config"},
+    "fixation_targets": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/fixationTarget"}
+    },
+    "prosody_cues": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/prosodyCue"}
+    },
+    "semantic_cues": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/semanticCue"}
+    },
+    "samples": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/eyeSample"}
+    }
+  },
+  "$defs": {
+    "unit": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+    "positiveUnit": {"type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0},
+    "signedUnit": {"type": "number", "minimum": -1.0, "maximum": 1.0},
+    "nonNegativeTime": {"type": "number", "minimum": 0.0},
+    "cueId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$"},
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gaze_horizontal_limit": {"$ref": "#/$defs/positiveUnit"},
+        "gaze_vertical_limit": {"$ref": "#/$defs/positiveUnit"},
+        "iris_safe_margin": {"$ref": "#/$defs/positiveUnit"},
+        "max_vergence": {"$ref": "#/$defs/positiveUnit"},
+        "far_convergence": {"$ref": "#/$defs/unit"},
+        "near_convergence": {"$ref": "#/$defs/unit"},
+        "fixation_period_s": {"type": "number", "exclusiveMinimum": 0.0},
+        "fixation_transition_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "fixation_horizontal_range": {"$ref": "#/$defs/unit"},
+        "fixation_vertical_range": {"$ref": "#/$defs/unit"},
+        "silent_gaze_scale": {"$ref": "#/$defs/unit"},
+        "drift_amplitude": {"$ref": "#/$defs/unit"},
+        "drift_period_s": {"type": "number", "exclusiveMinimum": 0.0},
+        "micro_saccade_interval_s": {"type": "number", "exclusiveMinimum": 0.0},
+        "micro_saccade_duration_s": {"type": "number", "exclusiveMinimum": 0.0},
+        "micro_saccade_amplitude": {"$ref": "#/$defs/unit"},
+        "eye_asymmetry": {"$ref": "#/$defs/unit"},
+        "silent_micro_scale": {"$ref": "#/$defs/unit"},
+        "vertical_lid_follow": {"$ref": "#/$defs/unit"},
+        "neutral_upper_lid": {"$ref": "#/$defs/unit"},
+        "neutral_lower_lid": {"$ref": "#/$defs/unit"},
+        "automatic_blink_interval_s": {"type": "number", "exclusiveMinimum": 0.0},
+        "blink_close_min_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_close_max_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_hold_min_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_hold_max_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_open_min_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_open_max_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_asymmetry_max_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "blink_depth_asymmetry": {"$ref": "#/$defs/unit"},
+        "partial_blink_probability": {"$ref": "#/$defs/unit"},
+        "partial_blink_depth_min": {"$ref": "#/$defs/unit"},
+        "partial_blink_depth_max": {"$ref": "#/$defs/unit"},
+        "full_blink_depth_min": {"$ref": "#/$defs/unit"},
+        "full_blink_depth_max": {"$ref": "#/$defs/unit"}
+      }
+    },
+    "fixationTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixation_id", "start_s", "end_s", "x", "y"],
+      "properties": {
+        "fixation_id": {"$ref": "#/$defs/cueId"},
+        "start_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "end_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "x": {"$ref": "#/$defs/signedUnit"},
+        "y": {"$ref": "#/$defs/signedUnit"},
+        "depth": {"$ref": "#/$defs/unit"},
+        "left_bias_x": {"$ref": "#/$defs/signedUnit"},
+        "left_bias_y": {"$ref": "#/$defs/signedUnit"},
+        "right_bias_x": {"$ref": "#/$defs/signedUnit"},
+        "right_bias_y": {"$ref": "#/$defs/signedUnit"}
+      }
+    },
+    "prosodyCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_s", "end_s"],
+      "properties": {
+        "start_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "end_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "speech_intensity": {"$ref": "#/$defs/unit"},
+        "emphasis": {"$ref": "#/$defs/unit"},
+        "phrase_boundary": {"$ref": "#/$defs/unit"},
+        "blink_opportunity": {"$ref": "#/$defs/unit"}
+      }
+    },
+    "semanticCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tag", "start_s", "end_s"],
+      "properties": {
+        "tag": {"$ref": "#/$defs/cueId"},
+        "start_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "end_s": {"$ref": "#/$defs/nonNegativeTime"},
+        "gaze_bias_x": {"$ref": "#/$defs/signedUnit"},
+        "gaze_bias_y": {"$ref": "#/$defs/signedUnit"},
+        "left_gaze_bias_x": {"$ref": "#/$defs/signedUnit"},
+        "left_gaze_bias_y": {"$ref": "#/$defs/signedUnit"},
+        "right_gaze_bias_x": {"$ref": "#/$defs/signedUnit"},
+        "right_gaze_bias_y": {"$ref": "#/$defs/signedUnit"},
+        "lid_bias": {"$ref": "#/$defs/signedUnit"}
+      }
+    },
+    "eyeSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_seconds",
+        "left_gaze_x",
+        "left_gaze_y",
+        "right_gaze_x",
+        "right_gaze_y",
+        "left_blink",
+        "right_blink",
+        "left_lid_follow",
+        "right_lid_follow",
+        "left_upper_lid",
+        "right_upper_lid",
+        "left_lower_lid",
+        "right_lower_lid",
+        "convergence",
+        "fixation_id",
+        "fixation_phase",
+        "speech_intensity",
+        "emphasis",
+        "active_semantic_tags"
+      ],
+      "properties": {
+        "time_seconds": {"$ref": "#/$defs/nonNegativeTime"},
+        "left_gaze_x": {"$ref": "#/$defs/signedUnit"},
+        "left_gaze_y": {"$ref": "#/$defs/signedUnit"},
+        "right_gaze_x": {"$ref": "#/$defs/signedUnit"},
+        "right_gaze_y": {"$ref": "#/$defs/signedUnit"},
+        "left_blink": {"$ref": "#/$defs/unit"},
+        "right_blink": {"$ref": "#/$defs/unit"},
+        "left_lid_follow": {"$ref": "#/$defs/signedUnit"},
+        "right_lid_follow": {"$ref": "#/$defs/signedUnit"},
+        "left_upper_lid": {"$ref": "#/$defs/unit"},
+        "right_upper_lid": {"$ref": "#/$defs/unit"},
+        "left_lower_lid": {"$ref": "#/$defs/unit"},
+        "right_lower_lid": {"$ref": "#/$defs/unit"},
+        "convergence": {"$ref": "#/$defs/unit"},
+        "fixation_id": {"$ref": "#/$defs/cueId"},
+        "fixation_phase": {"$ref": "#/$defs/unit"},
+        "speech_intensity": {"$ref": "#/$defs/unit"},
+        "emphasis": {"$ref": "#/$defs/unit"},
+        "active_semantic_tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/cueId"}
+        }
+      }
+    }
+  }
+}

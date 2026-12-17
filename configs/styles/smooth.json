@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "style_id": "smooth",
+  "label": "Smooth naturalized animation (canonical)",
+  "intent": "The canonical continuously evaluated performance with coarticulation, corrective facial shapes, refined binocular attention, and restrained secondary motion.",
+  "render": {
+    "engine": "BLENDER_EEVEE_NEXT",
+    "target_fps": 30,
+    "control_evaluation_hz": 30,
+    "samples": 64,
+    "motion_blur": true,
+    "motion_blur_shutter": 0.22,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "transparent_background": false
+  },
+  "motion": {
+    "control_engine": "smooth_character_engine_v2",
+    "interpolation": "cubic_shape_preserving",
+    "visual_lead_ms": 60,
+    "attack_ms": 55,
+    "release_ms": 105,
+    "coarticulation_lookbehind_ms": 100,
+    "coarticulation_lookahead_ms": 60,
+    "maximum_viseme_blends": 2,
+    "preserve_bilabial_closure": true,
+    "head_motion_scale": 0.42,
+    "micro_asymmetry": 0.035,
+    "silent_motion_scale": 0.06,
+    "blink_style": "independent_asymmetric_smootherstep_lids",
+    "gaze_style": "bounded_fixations_micro_saccades_and_drift",
+    "character_eye_tuning": true
+  },
+  "face": {
+    "identity_lock": 0.97,
+    "jaw_scale": 0.82,
+    "lip_shape_scale": 0.88,
+    "brow_scale": 0.35,
+    "cheek_scale": 0.28,
+    "gaze_scale": 0.38,
+    "eyelid_follow": 0.32,
+    "semantic_expression_scale": 0.24,
+    "corrective_shapes": true
+  },
+  "materials": {
+    "surface_model": "soft_clay",
+    "roughness": 0.58,
+    "specular_ior_level": 0.32,
+    "subsurface_weight": 0.08,
+    "fiber_normal_strength": 0.02,
+    "pigment_variation": 0.025,
+    "edge_wear": 0.0,
+    "seam_visibility": 0.0,
+    "micro_displacement": 0.008
+  },
+  "lighting": {
+    "key_size": 5.5,
+    "key_energy": 700.0,
+    "fill_ratio": 0.44,
+    "rim_ratio": 0.18,
+    "world_strength": 0.25,
+    "contact_shadow": true
+  },
+  "camera": {
+    "lens_mm": 78.0,
+    "headroom_ratio": 0.08,
+    "maximum_yaw_degrees": 1.6,
+    "maximum_pitch_degrees": 1.0,
+    "maximum_roll_degrees": 0.55
+  },
+  "validation": {
+    "require_exact_control_timeline": true,
+    "require_zero_black_frames": true,
+    "maximum_av_start_delta_ms": 10,
+    "maximum_non_plosive_control_jump": 0.25,
+    "maximum_p95_second_difference": 0.12,
+    "maximum_p95_third_difference": 0.08,
+    "maximum_high_frequency_motion_energy_ratio": 0.05,
+    "maximum_silent_corner_jitter_interocular_ratio": 0.003,
+    "maximum_single_frame_flash_count": 0,
+    "normal_speed_review": true,
+    "half_speed_review": true
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://avatar.local/schemas/character.schema.json",
+  "title": "Isolated Avatar Avatar Character Package",
+  "description": "Committed character identity and rig metadata. Private sources are referenced only by character-scoped opaque IDs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "character_id",
+    "display_name",
+    "package_version",
+    "assets",
+    "documents",
+    "runtime"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../schemas/character.schema.json"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "character_id": {
+      "$ref": "#/$defs/characterId"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "package_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "assets": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{1,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/assetId"
+      }
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registration", "rig", "animation"],
+      "properties": {
+        "registration": {
+          "type": "string",
+          "pattern": "^registration/[a-z0-9][a-z0-9._-]{0,95}\\.json$"
+        },
+        "rig": {
+          "type": "string",
+          "pattern": "^rig/[a-z0-9][a-z0-9._-]{0,95}\\.json$"
+        },
+        "animation": {
+          "type": "string",
+          "pattern": "^animation/[a-z0-9][a-z0-9._-]{0,95}\\.json$"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["render_output_directory"],
+      "properties": {
+        "render_output_directory": {
+          "const": "outputs"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "characterId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,47}$"
+    },
+    "assetId": {
+      "type": "string",
+      "pattern": "^charasset:[a-z][a-z0-9_-]{1,47}:[a-z][a-z0-9_]{1,63}$"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "metadata_type": "animation",
+  "character_id": "example",
+  "profile_id": "example_smooth_v1",
+  "voice_reference_asset_id": "charasset:example:asset_02",
+  "style": "smooth",
+  "timing": {
+    "target_fps": 30,
+    "control_evaluation_hz": 30,
+    "visual_lead_ms": 60,
+    "mouth_attack_ms": 55,
+    "mouth_release_ms": 105
+  },
+  "mouth_motion": {
+    "intensity_floor": 0.42,
+    "jaw_hint_weight": 0.28,
+    "categorical_bilabial_closure": {
+      "activation_mix": 0.82,
+      "minimum_lip_close": 0.95,
+      "maximum_jaw_open": 0.05
+    },
+    "targets": {
+      "closed": {
+        "jaw_open": 0.0,
+        "lip_close": 1.0,
+        "lip_round": 0.04,
+        "lip_wide": 0.0,
+        "upper_lip_raise": 0.0,
+        "lower_lip_depress": 0.0,
+        "teeth_show": 0.0,
+        "tongue_show": 0.0
+      },
+      "small": {
+        "jaw_open": 0.28,
+        "lip_close": 0.12,
+        "lip_round": 0.2,
+        "lip_wide": 0.1,
+        "upper_lip_raise": 0.04,
+        "lower_lip_depress": 0.08,
+        "teeth_show": 0.0,
+        "tongue_show": 0.0
+      },
+      "round_o": {
+        "jaw_open": 0.58,
+        "lip_close": 0.0,
+        "lip_round": 0.94,
+        "lip_wide": 0.0,
+        "upper_lip_raise": 0.03,
+        "lower_lip_depress": 0.18,
+        "teeth_show": 0.0,
+        "tongue_show": 0.0
+      },
+      "round_u": {
+        "jaw_open": 0.36,
+        "lip_close": 0.05,
+        "lip_round": 1.0,
+        "lip_wide": 0.0,
+        "upper_lip_raise": 0.02,
+        "lower_lip_depress": 0.1,
+        "teeth_show": 0.0,
+        "tongue_show": 0.0
+      },
+      "rest": {
+        "jaw_open": 0.06,
+        "lip_close": 0.18,
+        "lip_round": 0.04,
+        "lip_wide": 0.04,
+        "upper_lip_raise": 0.0,
+        "lower_lip_depress": 0.0,
+        "teeth_show": 0.0,
+        "tongue_show": 0.0
+      },
+      "teeth": {
+        "jaw_open": 0.25,
+        "lip_close": 0.08,
+        "lip_round": 0.0,
+        "lip_wide": 0.5,
+        "upper_lip_raise": 0.12,
+        "lower_lip_depress": 0.04,
+        "teeth_show": 0.88,
+        "tongue_show": 0.0
+      },
+      "medium": {
+        "jaw_open": 0.57,
+        "lip_close": 0.0,
+        "lip_round": 0.1,
+        "lip_wide": 0.48,
+        "upper_lip_raise": 0.14,
+        "lower_lip_depress": 0.24,
+        "teeth_show": 0.18,
+        "tongue_show": 0.0
+      },
+      "wide": {
+        "jaw_open": 0.78,
+        "lip_close": 0.0,
+        "lip_round": 0.0,
+        "lip_wide": 1.0,
+        "upper_lip_raise": 0.18,
+        "lower_lip_depress": 0.34,
+        "teeth_show": 0.32,
+        "tongue_show": 0.0
+      }
+    }
+  },
+  "eye_motion": {
+    "gaze_horizontal_limit": 0.38,
+    "gaze_vertical_limit": 0.3,
+    "iris_safe_margin": 0.94,
+    "max_vergence": 0.08,
+    "far_convergence": 0.004,
+    "near_convergence": 0.036,
+    "fixation_period_s": 1.8,
+    "fixation_transition_s": 0.16,
+    "fixation_horizontal_range": 0.22,
+    "fixation_vertical_range": 0.13,
+    "silent_gaze_scale": 0.22,
+    "drift_amplitude": 0.01,
+    "drift_period_s": 2.8,
+    "micro_saccade_interval_s": 0.46,
+    "micro_saccade_duration_s": 0.115,
+    "micro_saccade_amplitude": 0.018,
+    "eye_asymmetry": 0.004,
+    "silent_micro_scale": 0.32,
+    "vertical_lid_follow": 0.32,
+    "neutral_upper_lid": 0.08,
+    "neutral_lower_lid": 0.035,
+    "automatic_blink_interval_s": 3.45,
+    "blink_close_min_s": 0.065,
+    "blink_close_max_s": 0.105,
+    "blink_hold_min_s": 0.012,
+    "blink_hold_max_s": 0.045,
+    "blink_open_min_s": 0.095,
+    "blink_open_max_s": 0.155,
+    "blink_asymmetry_max_s": 0.022,
+    "blink_depth_asymmetry": 0.045,
+    "partial_blink_probability": 0.11,
+    "partial_blink_depth_min": 0.38,
+    "partial_blink_depth_max": 0.67,
+    "full_blink_depth_min": 0.9,
+    "full_blink_depth_max": 1.0
+  },
+  "eye_motion_runtime": {
+    "deterministic": true,
+    "seed_scope": "character_and_audio_clock",
+    "semantic_motion_requires_explicit_numeric_directives": true
+  },
+  "secondary_motion": {
+    "head_motion_scale": 0.42,
+    "head_yaw_amplitude": 0.16,
+    "head_pitch_amplitude": 0.11,
+    "head_roll_amplitude": 0.07,
+    "micro_asymmetry": 0.035,
+    "silent_motion_scale": 0.06
+  },
+  "validation_limits": {
+    "maximum_iris_clip_frames": 0,
+    "maximum_crossed_eye_frames": 0,
+    "maximum_repeated_blink_periods": 1,
+    "require_deterministic_replay": true
+  }
+}

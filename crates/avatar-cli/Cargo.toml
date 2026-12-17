@@ -1,0 +1,19 @@
+[package]
+name = "avatar-cli"
+description = "One command line for the avatar engine: controls, sequences, guards, proofs, and the live renderer."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "avatar"
+path = "src/main.rs"
+
+[dependencies]
+avatar-core.workspace = true
+avatar-pipeline.workspace = true
+avatar-viewer = { path = "../avatar-viewer" }
+clap.workspace = true
+serde_json.workspace = true

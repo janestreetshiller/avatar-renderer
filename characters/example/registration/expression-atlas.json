@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "metadata_type": "registration",
+  "character_id": "example",
+  "registration_id": "example_atlas_v1",
+  "source_asset_id": "charasset:example:asset_01",
+  "coordinate_space": "normalized_portrait_pixels",
+  "atlas": {
+    "width": 1254,
+    "height": 1254,
+    "columns": 4,
+    "rows": 4,
+    "x_edges": [0, 331, 631, 932, 1254],
+    "y_edges": [0, 315, 624, 933, 1254]
+  },
+  "portrait": {
+    "width": 640,
+    "height": 640,
+    "normalized_content_size": [576, 600],
+    "normalized_content_offset": [32, 20],
+    "base_cell": 0,
+    "blink_cell": 1,
+    "closed_mouth_cell": 11
+  },
+  "feature_regions": {
+    "mouth": {
+      "source_box": [160, 295, 480, 515],
+      "feather_mask_box": [180, 315, 460, 495]
+    },
+    "eyes": {
+      "source_box": [100, 140, 540, 350],
+      "feather_mask_box": [120, 165, 520, 330],
+      "registration_basis": "normalized_neutral_base_cell",
+      "left_iris": {
+        "center": [262, 290],
+        "sclera_clip_center": [260, 287],
+        "sclera_clip_radius": [52, 39],
+        "maximum_translation": [12, 8]
+      },
+      "right_iris": {
+        "center": [409, 289],
+        "sclera_clip_center": [412, 287],
+        "sclera_clip_radius": [52, 39],
+        "maximum_translation": [12, 8]
+      },
+      "iris_edge_feather_px": 4,
+      "independent_eye_motion": true,
+      "clip_to_registered_sclera": true
+    }
+  },
+  "viseme_cells": {
+    "closed": 11,
+    "small": 8,
+    "round_o": 9,
+    "round_u": 10,
+    "rest": 0,
+    "teeth": 12,
+    "medium": 15,
+    "wide": 14
+  },
+  "identity_policy": {
+    "neutral_base_with_local_feature_composites": true,
+    "whole_portrait_crossfade": false,
+    "preserve_hair_earrings_shoulders_and_silhouette": true
+  }
+}

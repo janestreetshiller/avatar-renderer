@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "metadata_type": "rig",
+  "character_id": "example",
+  "rig_id": "example_face_v1",
+  "control_space": "normalized_signed",
+  "controls": {
+    "jaw_open": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "lip_close": {"minimum": 0.0, "maximum": 1.0, "rest": 0.18},
+    "lip_round": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "lip_wide": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "upper_lip_raise": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "lower_lip_depress": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "teeth_show": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "tongue_show": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "blink_left": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "blink_right": {"minimum": 0.0, "maximum": 1.0, "rest": 0.0},
+    "gaze_left_x": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "gaze_left_y": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "gaze_right_x": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "gaze_right_y": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "upper_lid_follow_left": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "upper_lid_follow_right": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "brow_left": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "brow_right": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "head_yaw": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "head_pitch": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "head_roll": {"minimum": -1.0, "maximum": 1.0, "rest": 0.0},
+    "head_settle": {"minimum": 0.0, "maximum": 1.0, "rest": 0.5}
+  },
+  "eye_constraints": {
+    "maximum_binocular_divergence": 0.12,
+    "maximum_convergence": 0.18,
+    "preserve_pupil_visibility": true,
+    "prevent_iris_clip": true,
+    "independent_blink_phase": true,
+    "vertical_gaze_drives_lid_follow": true
+  },
+  "identity_constraints": {
+    "localize_eye_deformation_to_registered_mask": true,
+    "localize_mouth_deformation_to_registered_mask": true,
+    "preserve_silhouette": true,
+    "preserve_accessories": true
+  }
+}
