@@ -77,7 +77,7 @@ pub fn build(request: &ControlsRequest) -> Result<Value, ControlsError> {
     let timeline_path = request
         .timeline
         .canonicalize()
-        .map_err(|error| ControlsError::Io(error))?;
+        .map_err(ControlsError::Io)?;
     let output = request
         .output
         .canonicalize()

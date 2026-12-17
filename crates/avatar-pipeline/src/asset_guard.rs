@@ -128,7 +128,7 @@ pub fn git_tracked_files(repo_root: &Path) -> Result<Vec<PathBuf>, AssetManifest
         .arg(repo_root)
         .args(["ls-files", "-z", "--cached"])
         .output()
-        .map_err(|error| AssetManifestError::Io(error))?;
+        .map_err(AssetManifestError::Io)?;
     if !output.status.success() {
         return invalid(format!(
             "Unable to enumerate Git-tracked files: {}",
@@ -254,7 +254,7 @@ fn approved_inline_blend(
     ) && blend
         .get("sha256")
         .and_then(Value::as_str)
-        .map(|declared| declared == &sha256_hex_bytes(payload))
+        .map(|declared| declared == sha256_hex_bytes(payload))
         .unwrap_or(false)
         && blend.get("git_storage").and_then(Value::as_str) == Some("git")
         && blend.get("private_source_assets_embedded") == Some(&Value::Bool(false))
@@ -463,12 +463,12 @@ pub fn validate_private_assets(
         let path_value = raw["path"].as_str();
         let expected_hash = raw["sha256"].as_str();
         let valid_id = asset_id
-            .map(|id| id_pattern(id))
+            .map(&id_pattern)
             .unwrap_or(false);
         add_check(
             &mut checks,
             &format!("{label}: stable id"),
-            valid_id && !ids.contains(&asset_id.unwrap_or_default().to_string()),
+            valid_id && !ids.contains(asset_id.unwrap_or_default()),
             asset_id.into(),
             "unique lower_snake_case id",
         );
@@ -538,7 +538,7 @@ pub fn validate_private_assets(
         );
         resolved_paths.insert(path.clone());
         let valid_hash = expected_hash
-            .map(|hash| regex_is_sha256(hash))
+            .map(regex_is_sha256)
             .unwrap_or(false);
         let actual_hash = if regular { sha256_file(&path).ok() } else { None };
         add_check(

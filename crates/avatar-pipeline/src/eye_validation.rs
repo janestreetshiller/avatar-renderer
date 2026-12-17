@@ -107,7 +107,7 @@ fn rendered_eye_evidence(
 ) -> Result<(Vec<Value>, Value), EyeValidationError> {
     let root = frames_root
         .canonicalize()
-        .map_err(|error| EyeValidationError::Io(error))?;
+        .map_err(EyeValidationError::Io)?;
     if !root.is_dir() {
         return invalid("Rendered frame root must be a directory");
     }
@@ -144,7 +144,7 @@ fn rendered_eye_evidence(
         }
         let resolved = path
             .canonicalize()
-            .map_err(|error| EyeValidationError::Io(error))?;
+            .map_err(EyeValidationError::Io)?;
         if resolved.parent() != Some(root.as_path()) || !resolved.is_file() {
             return invalid(format!("Frame {index} escapes the rendered frame root"));
         }
@@ -311,7 +311,7 @@ pub fn validate_manifest(
     characters_root: &Path,
     frames_root: Option<&Path>,
 ) -> Result<Value, EyeValidationError> {
-    let text = std::fs::read_to_string(manifest_path).map_err(|error| EyeValidationError::Io(error))?;
+    let text = std::fs::read_to_string(manifest_path).map_err(EyeValidationError::Io)?;
     let payload: Value = serde_json::from_str(&text)
         .map_err(|error| EyeValidationError::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, error)))?;
     if payload.get("style").and_then(Value::as_str) != Some("smooth") {

@@ -39,13 +39,13 @@ fn invalid<T>(message: impl Into<String>) -> Result<T, CharacterPackageError> {
     Err(CharacterPackageError::Invalid(message.into()))
 }
 
-const CHARACTER_ID_PATTERN: &'static str = r"^[a-z][a-z0-9_-]{1,47}$";
-const ASSET_ID_PATTERN: &'static str =
+const CHARACTER_ID_PATTERN: &str = r"^[a-z][a-z0-9_-]{1,47}$";
+const ASSET_ID_PATTERN: &str =
     r"^charasset:(?P<owner>[a-z][a-z0-9_-]{1,47}):(?P<token>[a-z][a-z0-9_]{1,63})$";
-const ASSET_ROLE_PATTERN: &'static str = r"^[a-z][a-z0-9_]{1,63}$";
-const PACKAGE_VERSION_PATTERN: &'static str = r"^[0-9]+\.[0-9]+\.[0-9]+$";
-const FULL_HASH_PATTERN: &'static str = r"^[0-9a-fA-F]{64}$";
-const WINDOWS_ABSOLUTE_PATTERN: &'static str = r"^[A-Za-z]:[\\/]";
+const ASSET_ROLE_PATTERN: &str = r"^[a-z][a-z0-9_]{1,63}$";
+const PACKAGE_VERSION_PATTERN: &str = r"^[0-9]+\.[0-9]+\.[0-9]+$";
+const FULL_HASH_PATTERN: &str = r"^[0-9a-fA-F]{64}$";
+const WINDOWS_ABSOLUTE_PATTERN: &str = r"^[A-Za-z]:[\\/]";
 
 const REQUIRED_DOCUMENTS: [&str; 3] = ["registration", "rig", "animation"];
 const SENSITIVE_PATH_KEYS: [&str; 6] = [
@@ -95,12 +95,12 @@ fn is_within(path: &Path, directory: &Path) -> bool {
 
 fn read_json_object(path: &Path, label: &str) -> Result<Value, CharacterPackageError> {
     let metadata = std::fs::metadata(path)
-        .map_err(|error| CharacterPackageError::Io(error))?;
+        .map_err(CharacterPackageError::Io)?;
     if metadata.len() as usize > MAX_JSON_BYTES {
         return invalid(format!("{label} exceeds the 1 MiB metadata limit"));
     }
     let text = std::fs::read_to_string(path)
-        .map_err(|error| CharacterPackageError::Io(error))?;
+        .map_err(CharacterPackageError::Io)?;
     let payload: Value = serde_json::from_str(&text)
         .map_err(|error| CharacterPackageError::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, error)))?;
     if !payload.is_object() {
@@ -133,11 +133,10 @@ fn safe_relative_path(
     if parts.iter().any(|part| part.is_empty() || *part == "." || *part == "..") {
         return invalid(format!("{label} contains an unsafe path segment"));
     }
-    if let Some(expected_root) = expected_root {
-        if parts.first() != Some(&expected_root) {
+    if let Some(expected_root) = expected_root
+        && parts.first() != Some(&expected_root) {
             return invalid(format!("{label} must be below {expected_root}/"));
         }
-    }
     Ok(PathBuf::from(value))
 }
 
@@ -149,12 +148,12 @@ fn resolve_existing_metadata(
     let mut current = package_root.to_path_buf();
     for part in relative.components() {
         current = current.join(part);
-        if current.symlink_metadata().map_err(|error| CharacterPackageError::Io(error))?.file_type().is_symlink() {
+        if current.symlink_metadata().map_err(CharacterPackageError::Io)?.file_type().is_symlink() {
             return invalid(format!("{label} must not traverse a symbolic link"));
         }
     }
     let resolved = std::fs::canonicalize(&current)
-        .map_err(|error| CharacterPackageError::Io(error))?;
+        .map_err(CharacterPackageError::Io)?;
     if !is_within(&resolved, package_root) {
         return invalid(format!("{label} escapes its character package"));
     }
@@ -370,17 +369,17 @@ pub fn load_character_package(
 ) -> Result<CharacterPackage, CharacterPackageError> {
     validate_character_id(character_id)?;
     let root = std::fs::canonicalize(characters_root)
-        .map_err(|error| CharacterPackageError::Io(error))?;
+        .map_err(CharacterPackageError::Io)?;
     if !root.is_dir() {
         return invalid("Characters root must be a directory");
     }
 
     let package_entry = root.join(character_id);
-    if package_entry.symlink_metadata().map_err(|error| CharacterPackageError::Io(error))?.file_type().is_symlink() {
+    if package_entry.symlink_metadata().map_err(CharacterPackageError::Io)?.file_type().is_symlink() {
         return invalid("Character package root must not be a symbolic link");
     }
     let package_root = std::fs::canonicalize(&package_entry)
-        .map_err(|error| CharacterPackageError::Io(error))?;
+        .map_err(CharacterPackageError::Io)?;
     if !package_root.is_dir() || package_root.parent() != Some(root.as_path()) {
         return invalid(
             "Character package must be a direct directory below characters_root",
@@ -388,7 +387,7 @@ pub fn load_character_package(
     }
 
     let manifest_entry = package_root.join("character.json");
-    if manifest_entry.symlink_metadata().map_err(|error| CharacterPackageError::Io(error))?.file_type().is_symlink() {
+    if manifest_entry.symlink_metadata().map_err(CharacterPackageError::Io)?.file_type().is_symlink() {
         return invalid("character.json must not be a symbolic link");
     }
     let manifest_path =
@@ -539,7 +538,11 @@ pub fn load_character_package(
         );
     }
     let output_entry = package_root.join(&output_relative);
-    if output_entry.symlink_metadata().map_err(|error| CharacterPackageError::Io(error))?.file_type().is_symlink() {
+    if output_entry
+        .symlink_metadata()
+        .map(|metadata| metadata.file_type().is_symlink())
+        .unwrap_or(false)
+    {
         return invalid("render_output_directory must not be a symbolic link");
     }
     let output_resolved = std::fs::canonicalize(&output_entry)
@@ -564,13 +567,13 @@ pub fn discover_character_packages(
     characters_root: &Path,
 ) -> Result<BTreeMap<String, CharacterPackage>, CharacterPackageError> {
     let root = std::fs::canonicalize(characters_root)
-        .map_err(|error| CharacterPackageError::Io(error))?;
+        .map_err(CharacterPackageError::Io)?;
     if !root.is_dir() {
         return invalid("Characters root must be a directory");
     }
     let mut discovered = BTreeMap::new();
     let mut entries: Vec<PathBuf> = std::fs::read_dir(&root)
-        .map_err(|error| CharacterPackageError::Io(error))?
+        .map_err(CharacterPackageError::Io)?
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
         .filter(|path| path.is_dir() && !path.file_name().and_then(|name| name.to_str()).map(|name| name.starts_with('.')).unwrap_or(false))
         .collect();

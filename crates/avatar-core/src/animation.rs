@@ -568,19 +568,17 @@ impl AnimationEngine {
         }
         let declared_hash = timeline.get("control_timeline_sha256").cloned();
         let semantic_timeline_sha256 = canonical_timeline_sha256(&timeline);
-        if let Some(declared_hash) = declared_hash {
-            if declared_hash.as_str() != Some(semantic_timeline_sha256.as_str()) {
+        if let Some(declared_hash) = declared_hash
+            && declared_hash.as_str() != Some(semantic_timeline_sha256.as_str()) {
                 return invalid("timeline semantic hash does not match its payload");
             }
-        }
         let audio_hash = timeline.get("audio_sha256").and_then(Value::as_str);
-        if let Some(expected_audio_sha256) = expected_audio_sha256 {
-            if audio_hash != Some(expected_audio_sha256) {
+        if let Some(expected_audio_sha256) = expected_audio_sha256
+            && audio_hash != Some(expected_audio_sha256) {
                 return invalid(
                     "timeline audio binding does not match the selected narration",
                 );
             }
-        }
         let raw_seed = match seed {
             Some(seed) => seed,
             None => match timeline.get("seed") {

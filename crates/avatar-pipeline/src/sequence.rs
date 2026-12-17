@@ -195,9 +195,13 @@ fn canonical_payload_sha256(payload: &Value, excluded_key: Option<&str>) -> Stri
 }
 
 /// Load a control timeline for the categorical portrait backend.
-pub fn load_timeline(
-    path: &Path,
-) -> Result<(Value, Vec<ControlEvent>, BTreeMap<String, u64>), PortraitSequenceError> {
+/// The parsed timeline document, its events, and normalization-mismatch counts.
+pub type LoadedTimeline = (Value, Vec<ControlEvent>, BTreeMap<String, u64>);
+
+/// Per-eye registered geometry entries.
+pub type EyeEntries = (BTreeMap<String, f64>, BTreeMap<String, f64>);
+
+pub fn load_timeline(path: &Path) -> Result<LoadedTimeline, PortraitSequenceError> {
     let text = std::fs::read_to_string(path)?;
     let payload: Value = serde_json::from_str(&text)
         .map_err(|error| PortraitSequenceError::Invalid(format!("Cannot read control timeline {path:?}: {error}")))?;
@@ -207,13 +211,12 @@ pub fn load_timeline(
 
     let declared_hash = payload["control_timeline_sha256"].as_str();
     let computed_hash = canonical_payload_sha256(&payload, Some("control_timeline_sha256"));
-    if let Some(declared_hash) = declared_hash {
-        if declared_hash != computed_hash {
+    if let Some(declared_hash) = declared_hash
+        && declared_hash != computed_hash {
             return invalid(format!(
                 "Control timeline semantic hash does not match its payload: declared={declared_hash:?}, computed={computed_hash}"
             ));
         }
-    }
 
     let raw_events = payload["events"].as_array().filter(|events| !events.is_empty());
     let Some(raw_events) = raw_events else {
@@ -536,7 +539,7 @@ fn local_mask(
 
 fn registered_eye_entries(
     package: &CharacterPackage,
-) -> Result<(BTreeMap<String, f64>, BTreeMap<String, f64>), PortraitSequenceError> {
+) -> Result<EyeEntries, PortraitSequenceError> {
     let registration = package.registration();
     let entries = registration["feature_regions"]["eyes"]
         .as_object()
@@ -877,7 +880,7 @@ pub fn mouth_departure(controls: &MouthControls) -> Result<f64, PortraitSequence
         })
         .fold(0.0_f64, f64::max);
     let rest_departure = 0.16 * (1.0 - controls.lip_close);
-    Ok(clamp_finite(rest_departure.max(shape), 0.0, 0.96)?)
+    clamp_finite(rest_departure.max(shape), 0.0, 0.96)
 }
 
 /// Adapt one engine mouth pose onto registered categorical atlas cells.
@@ -1381,11 +1384,10 @@ pub fn render_sequence(request: &SequenceRequest) -> Result<Value, PortraitSeque
             "This registered proof contract requires exactly {FPS} fps"
         ));
     }
-    if let Some(frame_limit) = request.frame_limit {
-        if frame_limit == 0 {
+    if let Some(frame_limit) = request.frame_limit
+        && frame_limit == 0 {
             return invalid("--frame-limit must be positive");
         }
-    }
 
     let package = avatar_core::load_character_package(&request.characters_root, &request.character)
         .map_err(|error| {
@@ -1498,7 +1500,12 @@ pub fn render_sequence(request: &SequenceRequest) -> Result<Value, PortraitSeque
     let mut frame_paths: Vec<PathBuf> = Vec::with_capacity(frame_count);
     let mut applied_control_records: Vec<Value> = Vec::new();
 
-    for frame_index in 0..frame_count {
+    for (frame_index, animation_frame_at_index) in (0..frame_count).map(|index| {
+        (
+            index,
+            animation_frames.get(index),
+        )
+    }) {
         let presentation_time = frame_index as f64 / f64::from(FPS);
         let animation_frame = if request.style == "papier_mache" {
             let tick = (frame_index / PAPIER_HOLD_FRAMES as usize) as i64;
@@ -1518,7 +1525,7 @@ pub fn render_sequence(request: &SequenceRequest) -> Result<Value, PortraitSeque
             )?;
             (portrait, None, motion_time, intensity)
         } else {
-            let animation_frame = &animation_frames[frame_index];
+            let animation_frame = animation_frame_at_index.expect("smooth frames cover the render");
             let mouth_patch = animation_mouth_patch(&cells, animation_frame, &package)?;
             let blink = animation_frame.eyes.left_blink.max(animation_frame.eyes.right_blink);
             let portrait = compose_portrait(

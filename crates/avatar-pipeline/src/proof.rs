@@ -62,7 +62,7 @@ fn require_binary(name: &str) -> Result<String, ProofManifestError> {
     invalid(format!("Required executable not found: {name}"))
 }
 
-fn run(command: &mut Command, binary: bool) -> Result<Vec<u8>, ProofManifestError> {
+fn run(command: &mut Command, _binary: bool) -> Result<Vec<u8>, ProofManifestError> {
     let output = command.output()?;
     if !output.status.success() {
         return invalid(format!(
@@ -71,7 +71,7 @@ fn run(command: &mut Command, binary: bool) -> Result<Vec<u8>, ProofManifestErro
             String::from_utf8_lossy(&output.stderr).trim()
         ));
     }
-    Ok(if binary { output.stdout } else { output.stdout })
+    Ok(output.stdout)
 }
 
 fn rate(value: Option<&Value>) -> Result<f64, ProofManifestError> {
@@ -337,7 +337,7 @@ fn add_check(checks: &mut Vec<Value>, name: &str, passed: bool, measured: Value,
 }
 
 fn load_json(path: &Path, description: &str) -> Result<Value, ProofManifestError> {
-    let text = std::fs::read_to_string(path).map_err(|error| ProofManifestError::Io(error))?;
+    let text = std::fs::read_to_string(path).map_err(ProofManifestError::Io)?;
     let payload: Value = serde_json::from_str(&text).map_err(|error| {
         ProofManifestError::Invalid(format!(
             "Cannot read {description} {}: {error}",
@@ -985,7 +985,7 @@ pub struct PackageRequest {
 
 fn sequence_files(directory: &Path) -> Result<Vec<PathBuf>, ProofManifestError> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(directory)
-        .map_err(|error| ProofManifestError::Io(error))?
+        .map_err(ProofManifestError::Io)?
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
         .filter(|path| {
             path.file_name()

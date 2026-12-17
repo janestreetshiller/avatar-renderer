@@ -334,7 +334,7 @@ fn demo_timeline() -> serde_json::Value {
 pub fn run(options: ViewerOptions) -> Result<(), String> {
     let size = size(px(560.0), px(680.0));
     let application = Application::new();
-    let _ = application.run(move |cx: &mut App| {
+    application.run(move |cx: &mut App| {
         cx.bind_keys([
             KeyBinding::new("space", TogglePause, Some("Viewer")),
             KeyBinding::new("r", Restart, Some("Viewer")),

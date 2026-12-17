@@ -674,13 +674,12 @@ impl EyeMotionEngine {
                     cue.fixation_id
                 )));
             }
-            if let Some(previous) = previous {
-                if cue.start_s < previous.end_s - EPSILON {
+            if let Some(previous) = previous
+                && cue.start_s < previous.end_s - EPSILON {
                     return Err(EyeMotionError(
                         "explicit fixation targets must not overlap".to_string(),
                     ));
                 }
-            }
             previous = Some(cue);
         }
         Ok(())
@@ -1093,8 +1092,8 @@ impl EyeMotionEngine {
     fn automatic_blink_event(&self, slot: i64) -> BlinkEvent {
         let interval = self.config.automatic_blink_interval_s;
         let base = slot as f64 * interval
-            + (0.24 + 0.50 * eye_unit(self.seed, "blink-time", HashKey::Numeric(slot as i64))) * interval;
-        self.make_blink_event(base, format!("automatic:{slot:06}"), HashKey::Numeric(slot as i64), false)
+            + (0.24 + 0.50 * eye_unit(self.seed, "blink-time", HashKey::Numeric(slot))) * interval;
+        self.make_blink_event(base, format!("automatic:{slot:06}"), HashKey::Numeric(slot), false)
     }
 
     fn authored_blink_event(&self, timestamp: f64) -> BlinkEvent {
@@ -1230,7 +1229,7 @@ impl EyeMotionEngine {
         let mut upper = (left_allowance + disparity * 0.5).min(right_allowance - disparity * 0.5);
         if lower > upper {
             disparity = 0.0;
-            lower = left_allowance.min(right_allowance) * -1.0;
+            lower = -left_allowance.min(right_allowance);
             upper = left_allowance.min(right_allowance);
         }
         let mean = clamp(mean, lower, upper);
