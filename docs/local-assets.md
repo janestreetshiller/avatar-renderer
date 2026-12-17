@@ -72,7 +72,7 @@ the current working directory:
 Replace each placeholder hash locally; never commit this manifest. Run:
 
 ```bash
-python3 pipeline/asset_guard.py \
+cargo run -p avatar-cli -- guard \
   --repo /absolute/path/to/avatar-renderer \
   --asset-manifest "$AVATAR_ASSET_ROOT/asset-manifest.json"
 ```
